@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Controle de Linhas</title>
+  <link rel="stylesheet" href="css/index.css">
+  <link rel="stylesheet" href="css/admin.css">
+  <link rel="icon" type="image/png" href="img/murilin2 (1).png">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+  
+    
+  </style>
+</head>
+
+<header>
+  <div class="container header-content">
+    <img src="img/logo.png" alt="Logo" class="logo">
+    <h1>Admin - Controle de Linhas</h1>
+  </div>
+</header>
+
+<body>
+  <br>
+  <div class="container my-4">
+    <div class="row">
+      
+      <!-- Primeira carroceria (verde) -->
+      <div class="col-12 col-md-5 mb-4">
+          <div class="card-body">
+            <h2 class="card-title">Primeira Carroceria</h2>
+            <p style="font-size:0.85rem;">Próxima a ser direcionada</p>
+            
+            <div id="semCarroDiv" style="text-align:center; padding:30px; color:#999;">
+              ⏳ Nenhuma carroceria na esteira principal.
+            </div>
+            
+            <div id="comCarroDiv" style="display:none;">
+              <div class="info-item">
+                <label>Modelo</label>
+                <span id="adminModelo">---</span>
+              </div>
+              <div class="info-item">
+                <label>Cor</label>
+                <span id="adminCor">---</span>
+              </div>
+              <div class="info-item">
+                <label>Posição na fila</label>
+                <span id="adminPosicao">1ª</span>
+              </div>
+              
+              <h4 style="margin-top: 20px;">Enviar para Linha:</h4>
+              <div class="linha-container">
+                <button class="btn-enviar linha-botao" data-linha="1">Linha 1</button>
+                <button class="btn-enviar linha-botao" data-linha="2">Linha 2</button>
+                <button class="btn-enviar linha-botao" data-linha="3">Linha 3</button>
+              </div>
+            </div>
+          </div>
+      </div>
+      
+      <!-- Status das Linhas -->
+      <div class="col-12 col-md-7 mb-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2 class="card-title">Status das Linhas</h2>
+            
+            <div id="linha1Card" class="linha-card">
+              <strong>Linha 1:</strong> <span id="linha1Count">0</span> carroceria(s)
+            </div>
+            <div id="linha2Card" class="linha-card">
+              <strong>Linha 2:</strong> <span id="linha2Count">0</span> carroceria(s)
+            </div>
+            <div id="linha3Card" class="linha-card">
+              <strong>Linha 3:</strong> <span id="linha3Count">0</span> carroceria(s)
+            </div>
+            
+            <button id="btnLimparTudo" class="btn-limpar" style="width:100%;">Limpar Todas as Linhas</button>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+    
+    <!-- Log -->
+    <div class="card mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Log de Ações</h5>
+        <div class="log-box" id="logBox">
+          <div>[sistema] Admin iniciado.</div>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+
+  <script>
+    // Chaves do localStorage
+    const ESTEIRA_KEY = 'esteira_principal';
+    const LINHA1_KEY = 'linha1_carrocerias';
+    const LINHA2_KEY = 'linha2_carrocerias';
+    const LINHA3_KEY = 'linha3_carrocerias';
+    
+    function log(msg, tipo = 'info') {
+      const box = document.getElementById('logBox');
+      const div = document.createElement('div');
+      const hora = new Date().toLocaleTimeString('pt-BR');
+      div.textContent = `[${hora}] ${msg}`;
+      if (tipo === 'erro') div.style.color = '#f87171';
+      if (tipo === 'sucesso') div.style.color = '#4ade80';
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+    
+    // Ler primeira carroceria da esteira principal
+    function getPrimeiraCarroceria() {
+      const esteira = JSON.parse(localStorage.getItem(ESTEIRA_KEY)) || [];
+      return esteira.length > 0 ? esteira[0] : null;
+    }
+    
+    // Remover primeira carroceria da esteira
+    function removerPrimeiraCarroceria() {
+      const esteira = JSON.parse(localStorage.getItem(ESTEIRA_KEY)) || [];
+      if (esteira.length > 0) {
+        const removida = esteira.shift();
+        localStorage.setItem(ESTEIRA_KEY, JSON.stringify(esteira));
+        // Notificar o monitor 1
+        window.dispatchEvent(new StorageEvent('storage', {
+          key: ESTEIRA_KEY,
+          newValue: JSON.stringify(esteira)
+        }));
+        return removida;
+      }
+      return null;
+    }
+    
+    // Adicionar carroceria a uma linha específica
+    function adicionarNaLinha(carroceria, linha) {
+      let key;
+      switch(linha) {
+        case 1: key = LINHA1_KEY; break;
+        case 2: key = LINHA2_KEY; break;
+        case 3: key = LINHA3_KEY; break;
+        default: return false;
+      }
+      
+      const linhaAtual = JSON.parse(localStorage.getItem(key)) || [];
+      linhaAtual.push(carroceria);
+      localStorage.setItem(key, JSON.stringify(linhaAtual));
+      
+      // Notificar o monitor 2
+      window.dispatchEvent(new StorageEvent('storage', {
+        key: key,
+        newValue: JSON.stringify(linhaAtual)
+      }));
+      
+      return true;
+    }
+    
+    // Atualizar UI da primeira carroceria
+    function atualizarUICarroceria() {
+      const carro = getPrimeiraCarroceria();
+      const semDiv = document.getElementById('semCarroDiv');
+      const comDiv = document.getElementById('comCarroDiv');
+      
+      if (!carro) {
+        semDiv.style.display = '';
+        comDiv.style.display = 'none';
+      } else {
+        semDiv.style.display = 'none';
+        comDiv.style.display = '';
+        document.getElementById('adminModelo').textContent = carro.modelo ? carro.modelo.toUpperCase() : '---';
+        document.getElementById('adminCor').textContent = carro.cor ? carro.cor.charAt(0).toUpperCase() + carro.cor.slice(1) : '---';
+      }
+    }
+    
+    // Atualizar contadores das linhas
+    function atualizarContadoresLinhas() {
+      const linha1 = JSON.parse(localStorage.getItem(LINHA1_KEY)) || [];
+      const linha2 = JSON.parse(localStorage.getItem(LINHA2_KEY)) || [];
+      const linha3 = JSON.parse(localStorage.getItem(LINHA3_KEY)) || [];
+      
+      document.getElementById('linha1Count').textContent = linha1.length;
+      document.getElementById('linha2Count').textContent = linha2.length;
+      document.getElementById('linha3Count').textContent = linha3.length;
+    }
+    
+    // Enviar carroceria para linha específica
+    async function enviarParaLinha(linha) {
+      const carro = getPrimeiraCarroceria();
+      
+      if (!carro) {
+        log('❌ Nenhuma carroceria disponível na esteira principal!', 'erro');
+        return;
+      }
+      
+      // Verificar limite da linha (máximo 12)
+      let key;
+      switch(linha) {
+        case 1: key = LINHA1_KEY; break;
+        case 2: key = LINHA2_KEY; break;
+        case 3: key = LINHA3_KEY; break;
+      }
+      const linhaAtual = JSON.parse(localStorage.getItem(key)) || [];
+      
+      if (linhaAtual.length >= 12) {
+        log(`❌ Linha ${linha} está cheia! Máximo 12 carrocerias.`, 'erro');
+        return;
+      }
+      
+      // Remover da esteira principal
+      const removido = removerPrimeiraCarroceria();
+      
+      if (removido) {
+        // Adicionar na linha
+        adicionarNaLinha(removido, linha);
+        log(`✅ Carroceria ${removido.modelo?.toUpperCase()} ${removido.cor} enviada para LINHA ${linha}`, 'sucesso');
+        
+        // Atualizar UI
+        atualizarUICarroceria();
+        atualizarContadoresLinhas();
+        
+        // Também tentar enviar para a API Flask (opcional - para pintura)
+        try {
+          await fetch('http://localhost:5000/api/decidir', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+              cor_carro: removido.cor,
+              modelo_carro: removido.modelo,
+              linha_destino: linha
+            })
+          });
+        } catch (error) {
+          console.log('Flask offline, apenas armazenando localmente');
+        }
+      }
+    }
+    
+    // Limpar todas as linhas
+    function limparTodasLinhas() {
+        localStorage.setItem(LINHA1_KEY, JSON.stringify([]));
+        localStorage.setItem(LINHA2_KEY, JSON.stringify([]));
+        localStorage.setItem(LINHA3_KEY, JSON.stringify([]));
+        localStorage.setItem(LINHA4_KEY, JSON.stringify([]));
+        // Notificar monitor 2
+        const keys = [LINHA1_KEY, LINHA2_KEY, LINHA3_KEY, LINHA4_KEY];
+        keys.forEach(key => {
+          window.dispatchEvent(new StorageEvent('storage', {
+            key: key,
+            newValue: JSON.stringify([])
+          }));
+        });
+        
+        atualizarContadoresLinhas();
+    }
+    
+    // Event listeners
+    document.querySelectorAll('[data-linha]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const linha = parseInt(btn.getAttribute('data-linha'));
+        enviarParaLinha(linha);
+      });
+    });
+    
+    document.getElementById('btnLimparTudo').addEventListener('click', limparTodasLinhas);
+    
+    // Inicialização e polling
+    atualizarUICarroceria();
+    atualizarContadoresLinhas();
+    
+    setInterval(() => {
+      atualizarUICarroceria();
+      atualizarContadoresLinhas();
+    }, 1000);
+    
+    // Ouvir mudanças na esteira principal
+    window.addEventListener('storage', (e) => {
+      if (e.key === ESTEIRA_KEY) {
+        atualizarUICarroceria();
+      }
+      if (e.key?.startsWith('linha')) {
+        atualizarContadoresLinhas();
+      }
+    });
+    
+    log('✅ Admin pronto. Selecione uma linha para enviar a carroceria verde.');
+  </script>
+</body>
+
+<footer>
+  <p>&copy; 2026 Innovation Technology. Todos os direitos reservados a 1TC A/B - 1° semestre 2026.</p>
+</footer>
+
+</html>

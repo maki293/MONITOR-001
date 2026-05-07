@@ -1,0 +1,59 @@
+.info-item {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .info-item label {
+    font-size: 0.7rem;
+    color: #64748b;
+    text-transform: uppercase;
+    display: block;
+  }
+  .info-item span {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e293b;
+  }
+  .btn-enviar {
+    width: 100%;
+    padding: 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    background-color: #001E50;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .btn-enviar:hover { background-color: #003080; }
+  .btn-limpar { background-color: #dc2626; margin-top: 10px; }
+  .btn-limpar:hover { background-color: #b91c1c; }
+  .linha-botao {
+    background-color: #28a745;
+    margin: 5px;
+    padding: 10px 20px;
+  }
+  .linha-botao:hover { background-color: #1e7e34; }
+  .linha-container {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+  .log-box {
+    background: #1e1e2f;
+    color: #4ade80;
+    font-family: monospace;
+    padding: 12px;
+    height: 150px;
+    overflow-y: auto;
+    border-radius: 10px;
+  }
+  .linha-card {
+    background: #f0f0f0;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 15px;
+  }

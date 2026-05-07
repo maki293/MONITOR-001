@@ -1,0 +1,177 @@
+/* HEADER */
+header {
+    background-color: #3e3f41;
+    color: white;
+    text-align: center;
+    height: auto;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+header h1 {
+    font-size: 2.5em;
+}
+
+.logo {
+    width: 100px;
+    height: auto;
+    margin: 0 auto; 
+    display: block;
+    margin-top: 10px;
+}
+
+#title{
+    padding-top: 10px;
+    padding-bottom: 10px;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #E9ECEF!important;
+}
+
+.SN{
+    font-size: 25px;
+    
+}
+
+#Tcentral {
+    text-align: center;
+    color: #212529;
+    padding-top: 20px;
+    padding-bottom: px;
+}
+
+.card-title {
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif!important;
+    padding-top: 20px;
+}
+
+/* Status e espaçamento da carroceria! */
+
+.grid-carrocerias {
+  display: grid;
+  grid-template-columns: repeat(4, 150px); 
+  gap: 30px;
+  justify-content: center; 
+  padding-bottom: 65px;
+}
+
+.card-body{
+    background-color: #F8F9FA ;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    padding-top: 25px !important;
+}
+
+.card-body1 {
+    display: flex;
+    flex-wrap: wrap;
+    flex-direction: column;
+    align-items: center; 
+    justify-content: center;
+    position: relative;
+    background-color: #F8F9FA ;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+
+.carro {
+    background: #FFF8E1;
+    border-radius: 20px;
+    padding: 23px;
+    text-align: center;
+}
+
+@keyframes piscarTop {
+    0% {
+      background-color: #96d64c;
+      box-shadow: 0 0 15px rgba(76, 175, 80, 0.6);
+    }
+    50% {
+      background-color: #c4ff86;
+      box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+    }
+    100% {
+      background-color: #96d64c;
+      box-shadow: 0 0 15px rgba(76, 175, 80, 0.6);
+    }
+  }
+
+#carroceria0{
+    border: 1px solid white;
+    border-radius: 40px;
+    background-color: #f5f3f3 !important;
+    transform: scale(1.05);
+    animation: piscarTop 1s infinite;
+}
+
+#carroceria1{
+    border-radius: 40px;
+    background-color: #f5f3f3;
+}
+
+#carroceria2{
+    border-radius: 40px;
+    background-color: #f5f3f3;
+}
+
+#carroceria3{
+    border-radius: 40px;
+    background-color: #f5f3f3;
+}
+
+#carroceria4{
+    border-radius: 40px;
+    background-color: #f5f3f3;
+}
+
+#carroceria5{
+    border-radius: 40px;
+    background-color: #f5f3f3;
+}
+
+#carroceria6{
+    border-radius: 40px;
+    background-color: #f5f3f3;
+}
+
+#carroceria7{
+    border-radius: 40px;
+    background-color: #f5f3f3;
+}
+
+#carroceria8{
+    border-radius: 40px;
+    background-color: #f5f3f3;
+}
+
+#carroceria9{
+    border-radius: 40px;
+    background-color: #f5f3f3;
+}
+
+#carroceria10{
+    border-radius: 40px;
+    background-color: #f5f3f3;
+}
+
+#carroceria11{
+    border-radius: 40px;
+    background-color: #f5f3f3;
+}
+
+/* FOOTER */
+footer {
+    text-align: center;
+    padding-top: 25px;
+    background-color: #3e3f41;
+    color: white;
+    margin-top: auto;
+    height: 70px;
+}

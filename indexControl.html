@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monitor da IA</title>
+    <link rel="stylesheet" href="css/indexControl.css">
+    <link rel="icon" type="image/png" href="img/logo.png">
+    <style>
+        .painel {
+            background: #f4f6f8;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px auto;
+            max-width: 800px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .status {
+            background: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .log {
+            background: #1e1e2f;
+            color: #0f0;
+            font-family: monospace;
+            padding: 10px;
+            height: 200px;
+            overflow-y: auto;
+            border-radius: 8px;
+        }
+
+        button {
+            background-color: #0055a5;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button.reset {
+            background-color: #a52222;
+        }
+
+        button.pintar {
+            background-color: #28a745;
+        }
+
+        select,
+        input {
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        .buffer-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        .buffer-table th,
+        .buffer-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+
+        .tinta-indicator {
+            font-weight: bold;
+            color: #0055a5;
+            font-size: 1.2em;
+        }
+
+        .quantidade-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .quantidade-container label {
+            font-weight: bold;
+        }
+
+        .quantidade-input {
+            width: 80px;
+            text-align: center;
+        }
+
+        .botoes-container {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+
+        .info-tinta {
+            background: #e8f4fd;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .selecionar-cor {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: #f0f0f0;
+            border-radius: 8px;
+        }
+
+        .selecionar-cor label {
+            font-weight: bold;
+        }
+
+        .btn-pintar-cor {
+            background-color: #28a745;
+            font-weight: bold;
+        }
+
+        .btn-pintar-cor:hover {
+            background-color: #1e7e34;
+        }
+
+        .cor-display {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="container header">
+          <img src="img/logo.png" alt="LogoI" class="logo">
+          <div id="title">
+            <h3>INNOVATION TECHNOLOGY - 1TC</h3>
+          </div>
+        </div>
+      </header>
+    <main class="container">
+        <div class="painel">
+            <h2>Controle da IA - Seletividade de Carrocerias</h2>
+
+            <div class="status">
+                <h3>Nova Carroceria Chegando</h3>
+                <label for="modeloCarro">Modelo do carro:</label>
+                <select id="modeloCarro">
+                    <option value="polo">Polo</option>
+                    <option value="nivus">Nivus</option>
+                    <option value="saveiro">Saveiro</option>
+                    <option value="virtus">Virtus</option>
+                </select>
+                <br><br>
+                <label for="corCarro">Cor da carroceria:</label>
+                <select id="corCarro">
+                    <option value="branco">Branco</option>
+                    <option value="cinza">Cinza</option>
+                    <option value="preto">Preto</option>
+                    <option value="vermelho">Vermelho</option>
+                </select>
+
+                <div class="quantidade-container">
+                    <label>Quantidade para enviar:</label>
+                    <input type="number" id="quantidadeEnvio" class="quantidade-input" min="1" max="10" value="1">
+                    <span style="font-size: 12px; color: #666;">(Max 10 por vez)</span>
+                </div>
+
+                <button id="btnEnviar" style="margin-top: 10px;">Enviar para Esteira</button>
+            </div>
+
+<div class="botoes-container">
+    <button id="btnResetarEstado" class="reset">Resetar Estado</button>
+    <button id="btnEsvaziarTudo" class="reset" style="background-color: #dc3545;">Esvaziar TODOS os Buffers</button>
+    <button id="btnResetTudo" class="reset" style="background-color: #8b0000;">Resetar TUDO</button>
+</div>
+
+           <div class="status">
+    <h3>🎨 Pintar Primeira Carroceria da Linha</h3>
+    <div class="selecionar-cor" style="background: #e8f4fd;">
+        <label>Selecione a Linha:</label>
+        <select id="linhaParaPintar">
+            <option value="1">🚗 Linha 1</option>
+            <option value="2">🚙 Linha 2</option>
+            <option value="3">🚐 Linha 3</option>
+        </select>
+        <button id="btnPintarPrimeiraLinha" class="btn-pintar-cor" style="background-color: #dc3545;">🎨 Pintar Primeira da Linha</button>
+    </div>
+</div>
+
+            <div class="status">
+                <h3>Log de Decisões da IA</h3>
+                <div class="log" id="logArea">
+                    Aguardando ações...
+                </div>
+            </div>
+            btnEsvaziarTudo
+        </div>
+    </main>
+
+    <script>
+        //branco cinza preto vermelho
+
+        const API_URL = 'http://localhost:5000/api/decidir';
+
+        let corRoboAtual = 'branco';
+        let tintaRestante = 5;
+        let buffers = { "branco": 0, "cinza": 0, "preto": 0, "vermelho": 0 };
+
+        const corRoboSpan = document.getElementById('corRobo');
+        const tintaRestanteSpan = document.getElementById('tintaRestante');
+        const bufferBody = document.getElementById('bufferBody');
+        const logArea = document.getElementById('logArea');
+        const btnEnviar = document.getElementById('btnEnviar');
+        const btnResetar = document.getElementById('btnResetarEstado');
+        const btnEsvaziarTudo = document.getElementById('btnEsvaziarTudo');
+        const btn = document.getElementById('btn');
+        const btnPintarCor = document.getElementById('btnPintarCor');
+        const corSelect = document.getElementById('corCarro');
+        const modeloSelect = document.getElementById('modeloCarro');
+        const quantidadeInput = document.getElementById('quantidadeEnvio');
+        const corParaPintarSelect = document.getElementById('corParaPintar');
+
+        function addLog(mensagem, tipo = 'info') {
+            const entry = document.createElement('div');
+            const prefix = tipo === 'pintura' ? '🎨 ' : (tipo === 'alerta' ? '⚠️ ' : (tipo === 'sucesso' ? '✅ ' : ''));
+            entry.textContent = `[${new Date().toLocaleTimeString()}] ${prefix}${mensagem}`;
+            if (tipo === 'erro') entry.style.color = '#f88';
+            else if (tipo === 'alerta') entry.style.color = '#ffa500';
+            else if (tipo === 'pintura') entry.style.color = '#0f0';
+            else if (tipo === 'sucesso') entry.style.color = '#0f0';
+            else entry.style.color = '#0f0';
+            logArea.appendChild(entry);
+            logArea.scrollTop = logArea.scrollHeight;
+        }
+
+        function atualizarTela() {
+            bufferBody.innerHTML = '';
+            let totalBuffer = 0;
+            for (const [cor, qtd] of Object.entries(buffers)) {
+                totalBuffer += qtd;
+                const row = document.createElement('tr');
+                const corDisplay = cor.charAt(0).toUpperCase() + cor.slice(1);
+                const corColor = cor === 'cinza' ? '#95a5a6' : cor === 'vermelho' ? '#e74c3c' : cor === 'preto' ? '#2c3e50' : cor === 'branco' ? '#ecf0f1' : '#bdc3c7';
+                row.innerHTML = `
+            <td style="background-color: ${corColor}; color: ${cor === 'branco' ? '#333' : 'white'}">${corDisplay}</td>
+            <td><strong>${qtd}</strong> carroceria(s)</td>
+            <td><button class="pintar-cor-unica" data-cor="${cor}" ${qtd === 0 ? 'disabled' : ''} style="background-color: #28a745; padding: 5px 10px;">🎨 Pintar esta cor</button></td>
+        `;
+                bufferBody.appendChild(row);
+            }
+
+            document.querySelectorAll('.pintar-cor-unica').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const cor = btn.getAttribute('data-cor');
+                    pintarCorEspecifica(cor);
+                });
+            });
+
+            corRoboSpan.textContent = corRoboAtual.charAt(0).toUpperCase() + corRoboAtual.slice(1);
+            tintaRestanteSpan.textContent = tintaRestante;
+
+            if (tintaRestante === 0) {
+                addLog(`⚠️ ROBÔ SEM TINTA! Reabasteça para pintar.`, 'alerta');
+            }
+        }
+
+        async function salvarCarroceriasVisiveis() {
+            try {
+                const response = await fetch('http://localhost:5000/api/carrocerias');
+                if (response.ok) {
+                    const data = await response.json();
+                    localStorage.setItem('carrocerias_visiveis', JSON.stringify(data.carrocerias));
+                    window.dispatchEvent(new StorageEvent('storage', {
+                        key: 'carrocerias_visiveis',
+                        newValue: JSON.stringify(data.carrocerias)
+                    }));
+                }
+            } catch (error) {
+                console.error('Erro ao buscar carrocerias:', error);
+            }
+        }
+
+        async function enviarCarroceria(corCarro, modeloCarro) {
+            try {
+                const esteira = JSON.parse(localStorage.getItem('esteira_principal')) || [];
+                esteira.push({
+                    cor: corCarro,
+                    modelo: modeloCarro,
+                    timestamp: Date.now()
+                });
+                localStorage.setItem('esteira_principal', JSON.stringify(esteira));
+
+                window.dispatchEvent(new StorageEvent('storage', {
+                    key: 'esteira_principal',
+                    newValue: JSON.stringify(esteira)
+                }));
+
+                addLog(`ARMAZENADO NA ESTEIRA PRINCIPAL: ${modeloCarro.toUpperCase()} ${corCarro}`, 'sucesso');
+
+                try {
+                    const response = await fetch(API_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            cor_carro: corCarro,
+                            modelo_carro: modeloCarro
+                        })
+                    });
+                    if (response.ok) {
+                        const data = await response.json();
+                        corRoboAtual = data.cor_robo_atual;
+                        tintaRestante = data.tinta_restante;
+                        buffers = data.buffers;
+                        atualizarTela();
+                    }
+                } catch (error) {
+                    console.log('Flask offline, carroceria salva apenas na esteira local');
+                }
+
+                return true;
+            } catch (error) {
+                addLog(`Erro: ${error.message}`, 'erro');
+                return false;
+            }
+        }
+
+        async function pintarCorEspecifica(cor) {
+            const quantidadeNoBuffer = buffers[cor];
+
+            if (quantidadeNoBuffer === 0) {
+                addLog(`❌ Não há carrocerias da cor ${cor} no buffer para pintar!`, 'erro');
+                return;
+            }
+
+            addLog(`🎨 SOLICITANDO PINTURA da cor ${cor.toUpperCase()}...`, 'alerta');
+            addLog(`📦 Quantidade no buffer: ${quantidadeNoBuffer} carroceria(s)`, 'info');
+            addLog(`🎨 Tinta disponível no robô: ${tintaRestante}`, 'info');
+
+            try {
+                const response = await fetch('http://localhost:5000/api/pintar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ cor: cor })
+                });
+
+                if (!response.ok) throw new Error('Falha na pintura');
+                const data = await response.json();
+
+                corRoboAtual = data.cor_robo_atual;
+                tintaRestante = data.tinta_restante;
+                buffers = data.buffers;
+
+                atualizarTela();
+                await salvarCarroceriasVisiveis();
+
+                addLog(`✅ PINTURA REALIZADA! ${data.pintadas} carroceria(s) da cor ${cor} foram pintadas.`, 'sucesso');
+                addLog(`🎨 Tinta restante no robô: ${tintaRestante}`, 'info');
+
+                if (data.reabasteceu) {
+                    addLog(`🔄 Robô precisou reabastecer durante a pintura!`, 'alerta');
+                }
+
+                if (buffers[cor] > 0) {
+                    addLog(`⚠️ Ainda restam ${buffers[cor]} carroceria(s) da cor ${cor} no buffer.`, 'alerta');
+                }
+
+            } catch (error) {
+                addLog(`❌ Erro ao pintar: ${error.message}`, 'erro');
+            }
+        }
+
+        async function enviarMultiplasCarrocerias(quantidade) {
+            const modeloSelecionado = modeloSelect.value;
+            const corSelecionada = corSelect.value;
+
+            if (quantidade < 1 || quantidade > 10) {
+                addLog(`❌ Quantidade inválida! Use entre 1 e 10 carrocerias.`, 'erro');
+                return;
+            }
+
+            addLog(`📥 ENVIANDO ${quantidade} CARROCERIA(S) PARA ESTEIRA...`, 'alerta');
+            addLog(`📋 ${modeloSelecionado.toUpperCase()} | Cor: ${corSelecionada}`, 'info');
+
+            for (let i = 0; i < quantidade; i++) {
+                await enviarCarroceria(corSelecionada, modeloSelecionado);
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+
+            addLog(`✅ ${quantidade} carroceria(s) enviada(s) para a esteira!`, 'sucesso');
+        }
+
+        async function esvaziarTodosBuffers() {
+            addLog(`🧹 ESVAZIANDO TODOS OS BUFFERS...`, 'alerta');
+            try {
+                const response = await fetch('http://localhost:5000/api/esvaziar', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                if (!response.ok) throw new Error('Falha no esvaziamento');
+                const data = await response.json();
+
+                corRoboAtual = data.cor_robo_atual;
+                tintaRestante = data.tinta_restante;
+                buffers = data.buffers;
+
+                atualizarTela();
+                await salvarCarroceriasVisiveis();
+
+                addLog(`✅ ${data.total_pintadas} carrocerias pintadas! Tinta restante: ${tintaRestante}`, 'sucesso');
+            } catch (error) {
+                addLog(`❌ Erro: ${error.message}`, 'erro');
+            }
+        }
+
+        async function resetarEstado() {
+            addLog(`🔄 Resetando sistema...`, 'alerta');
+            try {
+                const response = await fetch('http://localhost:5000/api/reset', { method: 'POST' });
+                if (!response.ok) throw new Error('Falha no reset');
+                const data = await response.json();
+                corRoboAtual = data.cor_robo_atual;
+                tintaRestante = data.tinta_restante;
+                buffers = data.buffers;
+                atualizarTela();
+                await salvarCarroceriasVisiveis();
+                addLog(`✅ Reset concluído!`, 'sucesso');
+            } catch (error) {
+                addLog(`❌ Erro: ${error.message}`, 'erro');
+            }
+        }
+
+        // RESETAR TUDO THANOS
+        async function resetarTudo() {
+            addLog(`🧹 Resetando TUDO - Esteira principal e buffers...`, 'alerta');
+
+            try {
+                // Limpar localStorage (esteira principal e linhas)
+                localStorage.removeItem('esteira_principal');
+                localStorage.removeItem('linha1_carrocerias');
+                localStorage.removeItem('linha2_carrocerias');
+                localStorage.removeItem('linha3_carrocerias');
+                localStorage.removeItem('linha4_carrocerias');
+                localStorage.removeItem('carrocerias_visiveis');
+
+                // Notificar todos os monitores
+                const keys = ['esteira_principal', 'linha1_carrocerias', 'linha2_carrocerias', 'linha3_carrocerias', 'linha4_carrocerias'];
+                keys.forEach(key => {
+                    window.dispatchEvent(new StorageEvent('storage', {
+                        key: key,
+                        newValue: JSON.stringify([])
+                    }));
+                });
+
+                // 2. Resetar o Flask (robô)
+                try {
+                    const response = await fetch('http://localhost:5000/api/reset', { method: 'POST' });
+                    if (response.ok) {
+                        const data = await response.json();
+                        corRoboAtual = data.cor_robo_atual;
+                        tintaRestante = data.tinta_restante;
+                        buffers = data.buffers;
+                        atualizarTela();
+                        addLog(`Robô resetado! Tinta: ${tintaRestante}`, 'sucesso');
+                    }
+                } catch (error) {
+                    addLog(`Flask offline, apenas localStorage limpo`, 'alerta');
+                    // Reset manual dos buffers
+                    corRoboAtual = 'branco';
+                    tintaRestante = 5;
+                    buffers = { "branco": 0, "cinza": 0, "preto": 0, "vermelho": 0 };
+                    atualizarTela();
+                }
+
+                addLog(`Reset completo realizado! Tudo foi limpo.`, 'sucesso');
+
+            } catch (error) {
+                addLog(`Erro no reset: ${error.message}`, 'erro');
+            }
+        }
+
+        async function carregarEstadoInicial() {
+            addLog(`🔌 Conectando ao robô...`, 'info');
+            try {
+                const response = await fetch('http://localhost:5000/api/estado');
+                if (!response.ok) throw new Error('Não foi possível obter estado');
+                const data = await response.json();
+                corRoboAtual = data.cor_robo_atual;
+                tintaRestante = data.tinta_restante;
+                buffers = data.buffers;
+                atualizarTela();
+                await salvarCarroceriasVisiveis();
+                addLog(`✅ Conectado! Robô: ${corRoboAtual}, Tinta: ${tintaRestante}`, 'sucesso');
+            } catch (error) {
+                addLog(`Robô offline! Inicie o Flask: python app.py`, 'erro');
+                corRoboAtual = 'branco';
+                tintaRestante = 5;
+                buffers = { "branco": 0, "cinza": 0, "preto": 0, "vermelho": 0 };
+                atualizarTela();
+            }
+        }
+
+        // Event Listeners
+        btnEnviar.addEventListener('click', () => {
+            const quantidade = parseInt(quantidadeInput.value) || 1;
+            enviarMultiplasCarrocerias(quantidade);
+        });
+
+        if (btnPintarCor) {
+            btnPintarCor.addEventListener('click', () => {
+                const corSelecionada = corParaPintarSelect.value;
+                pintarCorEspecifica(corSelecionada);
+            });
+        }
+
+        btnResetar.addEventListener('click', resetarEstado);
+        btnEsvaziarTudo.addEventListener('click', esvaziarTodosBuffers);
+
+        const btnMaki = document.getElementById('btn');
+        if (btnMaki) {
+            btnMaki.addEventListener('click', resetarTudo);
+        }
+
+        carregarEstadoInicial();
+
+
+// FUNÇÃO: Pintar a primeira carroceria de uma linha específica
+async function pintarPrimeiraCarroceriaLinha(linha) {
+    // Definir a chave do localStorage para a linha
+    let key;
+    switch(parseInt(linha)) {
+        case 1: key = 'linha1_carrocerias'; break;
+        case 2: key = 'linha2_carrocerias'; break;
+        case 3: key = 'linha3_carrocerias'; break;
+        default: 
+            addLog(`❌ Linha inválida!`, 'erro');
+            return;
+    }
+    
+    // Buscar carrocerias da linha
+    const linhaCarrocerias = JSON.parse(localStorage.getItem(key)) || [];
+    
+    if (linhaCarrocerias.length === 0) {
+        addLog(`❌ Linha ${linha} está vazia! Não há carrocerias para pintar.`, 'erro');
+        return;
+    }
+    
+    // Pegar a PRIMEIRA carroceria
+    const primeiraCarroceria = linhaCarrocerias[0];
+    const corCarro = primeiraCarroceria.cor;
+    const modeloCarro = primeiraCarroceria.modelo;
+    
+    addLog(`🎨 INICIANDO PINTURA da Linha ${linha}...`, 'alerta');
+    addLog(`📦 Carroceria: ${modeloCarro.toUpperCase()} - Cor: ${corCarro}`, 'info');
+    addLog(`🤖 Tinta atual do robô: ${corRoboAtual} | Tinta restante: ${tintaRestante}`, 'info');
+    
+    try {
+        // Verificar se precisa trocar a tinta
+        let tintaAntes = tintaRestante;
+        let tintaTrocada = false;
+        
+        if (corRoboAtual !== corCarro) {
+            addLog(`🔄 Tinta do robô (${corRoboAtual}) é diferente da carroceria (${corCarro})!`, 'alerta');
+            addLog(`🗑️ DESCARTA tinta ${corRoboAtual} e troca para ${corCarro}...`, 'alerta');
+            
+            // Trocar a tinta (descartar a atual)
+            corRoboAtual = corCarro;
+            tintaRestante = 5; // Robô reabastece com a nova tinta
+            tintaTrocada = true;
+            
+            // Notificar o backend sobre a troca de tinta
+            try {
+                await fetch('http://localhost:5000/api/trocar_tinta', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nova_cor: corCarro })
+                });
+            } catch (error) {
+                console.log('Backend offline, troca apenas local');
+            }
+            
+            addLog(`✅ Tinta trocada! Nova tinta: ${corRoboAtual} | Tinta: ${tintaRestante}`, 'sucesso');
+        }
+        
+        // Remover a primeira carroceria da linha
+        linhaCarrocerias.shift();
+        localStorage.setItem(key, JSON.stringify(linhaCarrocerias));
+        
+        // Notificar o monitor 2
+        window.dispatchEvent(new StorageEvent('storage', {
+            key: key,
+            newValue: JSON.stringify(linhaCarrocerias)
+        }));
+        
+        // Consumir 1 tinta para pintar
+        if (tintaRestante > 0) {
+            tintaRestante -= 1;
+            addLog(`🎨 PINTANDO: ${modeloCarro.toUpperCase()} ${corCarro} | Tinta restante: ${tintaRestante}`, 'pintura');
+        } else {
+            addLog(`⚠️ Tinta acabou! Reabastecendo...`, 'alerta');
+            tintaRestante = 4; // Já gastou 1 da nova tinta
+            addLog(`🎨 PINTANDO: ${modeloCarro.toUpperCase()} ${corCarro} | Tinta restante: ${tintaRestante}`, 'pintura');
+        }
+        
+        // Atualizar buffers no backend (opcional)
+        try {
+            await fetch('http://localhost:5000/api/atualizar_buffer', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    cor: corCarro, 
+                    quantidade: -1,
+                    pintada: true 
+                })
+            });
+        } catch (error) {
+            console.log('Backend offline');
+        }
+        
+        atualizarTela();
+        
+        addLog(`✅ PINTURA CONCLUÍDA! Carroceria ${modeloCarro.toUpperCase()} ${corCarro} pintada.`, 'sucesso');
+        addLog(`📊 Linha ${linha} agora tem ${linhaCarrocerias.length} carroceria(s) restante(s).`, 'info');
+        
+        // Verificar se a linha ficou vazia
+        if (linhaCarrocerias.length === 0) {
+            addLog(`🎉 Linha ${linha} foi completamente esvaziada!`, 'sucesso');
+        }
+        
+    } catch (error) {
+        addLog(`❌ Erro ao pintar: ${error.message}`, 'erro');
+    }
+}
+
+// Botão para pintar primeira carroceria da linha
+const btnPintarPrimeiraLinha = document.getElementById('btnPintarPrimeiraLinha');
+if (btnPintarPrimeiraLinha) {
+    btnPintarPrimeiraLinha.addEventListener('click', () => {
+        const linhaSelecionada = document.getElementById('linhaParaPintar').value;
+        pintarPrimeiraCarroceriaLinha(linhaSelecionada);
+    });
+}
+
+// Botão para resetar TUDO (Maki)
+const btnResetTudo = document.getElementById('btnResetTudo');
+if (btnResetTudo) {
+    btnResetTudo.addEventListener('click', resetarTudo);
+}
+    </script>
+</body>
+<footer>
+    &copy; 2026 Innovation Technology. Todos os direitos reservados a 1TC A/B - 1° semestre 2026.</p>
+</footer>
+</html>
